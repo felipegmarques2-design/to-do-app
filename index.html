@@ -2,42 +2,87 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>To-Do List Avançado</title>
+<title>To-Do List Tema</title>
 
 <style>
+:root {
+  --bg: #121212;
+  --card: #1e1e1e;
+  --text: #e4e4e4;
+  --input: #2a2a2a;
+  --border: #444;
+  --button: #007bff;
+}
+
+/* Modo claro */
+.light-mode {
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --text: #222;
+  --input: #ffffff;
+  --border: #ccc;
+  --button: #007bff;
+}
+
 body {
   font-family: Arial;
-  background: #f4f6f8;
+  background: var(--bg);
+  color: var(--text);
   display: flex;
   justify-content: center;
   padding: 40px;
+  transition: 0.3s;
 }
 
 .container {
-  background: white;
+  background: var(--card);
   padding: 20px;
-  border-radius: 10px;
+  border-radius: 12px;
   width: 420px;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.4);
 }
 
-h2 { text-align: center; }
+h2 {
+  text-align: center;
+}
 
+/* Toggle botão */
+.theme-toggle {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.theme-toggle button {
+  background: var(--button);
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Inputs */
 .input-group {
   display: flex;
   gap: 10px;
   margin-bottom: 15px;
 }
 
+input, select {
+  background: var(--input);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
 input, select, button {
   padding: 8px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
+  border-radius: 6px;
 }
 
 button {
   cursor: pointer;
-  background: #007bff;
+  background: var(--button);
   color: white;
   border: none;
 }
@@ -45,59 +90,56 @@ button {
 /* Filtros */
 .filters {
   display: flex;
-  justify-content: space-between;
   margin-bottom: 10px;
 }
 
 .filters button {
   flex: 1;
   margin: 2px;
-  background: #ddd;
-  color: black;
+  background: var(--input);
+  color: var(--text);
 }
 
 .filters button.active {
-  background: #007bff;
+  background: var(--button);
   color: white;
 }
 
+/* Lista */
 ul {
   list-style: none;
   padding: 0;
 }
 
-/* Prioridades */
 li {
   display: flex;
   justify-content: space-between;
-  align-items: center;
   padding: 10px;
-  border-radius: 5px;
+  border-radius: 8px;
   margin-bottom: 10px;
+  transition: 0.3s;
   color: white;
-  transition: all 0.3s ease;
 }
 
-.alta { background: #e74c3c; }
-.media { background: #f39c12; }
-.baixa { background: #2ecc71; }
+/* Prioridades */
+.alta { background: #c0392b; }
+.media { background: #d68910; }
+.baixa { background: #27ae60; }
 
-/* Concluído */
 .completed {
   text-decoration: line-through;
-  opacity: 0.6;
+  opacity: 0.5;
 }
 
-/* Animação */
 .fade-out {
   transform: scale(0.95);
-  opacity: 0.5;
+  opacity: 0.4;
 }
 
 .actions button {
   margin-left: 5px;
-  background: white;
-  color: black;
+  background: #f1f1f1;
+  color: #111;
 }
 </style>
 </head>
@@ -105,6 +147,11 @@ li {
 <body>
 
 <div class="container">
+
+  <div class="theme-toggle">
+    <button onclick="toggleTheme()">🌙 / ☀️</button>
+  </div>
+
   <h2>To-Do List</h2>
 
   <div class="input-group">
@@ -117,7 +164,6 @@ li {
     <button onclick="addTask()">+</button>
   </div>
 
-  <!-- Filtros -->
   <div class="filters">
     <button onclick="setFilter('all')" class="active">Todas</button>
     <button onclick="setFilter('pending')">Pendentes</button>
@@ -129,6 +175,21 @@ li {
 
 <script>
 let currentFilter = "all";
+
+/* Tema */
+function toggleTheme() {
+  document.body.classList.toggle("light-mode");
+
+  const isLight = document.body.classList.contains("light-mode");
+  localStorage.setItem("theme", isLight ? "light" : "dark");
+}
+
+/* Carregar tema salvo */
+window.onload = () => {
+  if (localStorage.getItem("theme") === "light") {
+    document.body.classList.add("light-mode");
+  }
+};
 
 const priorityOrder = {
   alta: 1,
@@ -155,7 +216,6 @@ function addTask() {
   const actions = document.createElement("div");
   actions.classList.add("actions");
 
-  // Concluir
   const completeBtn = document.createElement("button");
   completeBtn.textContent = "✔";
   completeBtn.onclick = () => {
@@ -171,7 +231,6 @@ function addTask() {
     }, 200);
   };
 
-  // Remover
   const deleteBtn = document.createElement("button");
   deleteBtn.textContent = "✖";
   deleteBtn.onclick = () => li.remove();
@@ -189,7 +248,6 @@ function addTask() {
   sortTasks();
 }
 
-/* Ordenação por prioridade */
 function sortTasks() {
   const list = document.getElementById("taskList");
   const tasks = Array.from(list.children);
@@ -201,7 +259,6 @@ function sortTasks() {
   tasks.forEach(task => list.appendChild(task));
 }
 
-/* Filtro */
 function setFilter(filter) {
   currentFilter = filter;
 
