@@ -1,1 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>To-Do List Avançado</title>
 
+<style>
+body {
+  font-family: Arial;
+  background: #f4f6f8;
+  display: flex;
+  justify-content: center;
+  padding: 40px;
+}
+
+.container {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  width: 420px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+h2 { text-align: center; }
+
+.input-group {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+input, select, button {
+  padding: 8px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+button {
+  cursor: pointer;
+  background: #007bff;
+  color: white;
+  border: none;
+}
+
+/* Filtros */
+.filters {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.filters button {
+  flex: 1;
+  margin: 2px;
+  background: #ddd;
+  color: black;
+}
+
+.filters button.active {
+  background: #007bff;
+  color: white;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+/* Prioridades */
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border-radius: 5px;
+  margin-bottom: 10px;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.alta { background: #e74c3c; }
+.media { background: #f39c12; }
+.baixa { background: #2ecc71; }
+
+/* Concluído */
+.completed {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* Animação */
+.fade-out {
+  transform: scale(0.95);
+  opacity: 0.5;
+}
+
+.actions button {
+  margin-left: 5px;
+  background: white;
+  color: black;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>To-Do List</h2>
+
+  <div class="input-group">
+    <input type="text" id="taskInput" placeholder="Digite a tarefa">
+    <select id="priority">
+      <option value="alta">Alta</option>
+      <option value="media">Média</option>
+      <option value="baixa">Baixa</option>
+    </select>
+    <button onclick="addTask()">+</button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters">
+    <button onclick="setFilter('all')" class="active">Todas</button>
+    <button onclick="setFilter('pending')">Pendentes</button>
+    <button onclick="setFilter('completed')">Concluídas</button>
+  </div>
+
+  <ul id="taskList"></ul>
+</div>
+
+<script>
+let currentFilter = "all";
+
+const priorityOrder = {
+  alta: 1,
+  media: 2,
+  baixa: 3
+};
+
+function addTask() {
+  const input = document.getElementById("taskInput");
+  const priority = document.getElementById("priority").value;
+  const list = document.getElementById("taskList");
+
+  if (input.value.trim() === "") return;
+
+  const li = document.createElement("li");
+  li.classList.add(priority);
+
+  li.dataset.priority = priority;
+  li.dataset.completed = "false";
+
+  const span = document.createElement("span");
+  span.textContent = input.value;
+
+  const actions = document.createElement("div");
+  actions.classList.add("actions");
+
+  // Concluir
+  const completeBtn = document.createElement("button");
+  completeBtn.textContent = "✔";
+  completeBtn.onclick = () => {
+    li.classList.add("fade-out");
+
+    setTimeout(() => {
+      li.classList.toggle("completed");
+      li.dataset.completed =
+        li.dataset.completed === "true" ? "false" : "true";
+
+      li.classList.remove("fade-out");
+      applyFilter();
+    }, 200);
+  };
+
+  // Remover
+  const deleteBtn = document.createElement("button");
+  deleteBtn.textContent = "✖";
+  deleteBtn.onclick = () => li.remove();
+
+  actions.appendChild(completeBtn);
+  actions.appendChild(deleteBtn);
+
+  li.appendChild(span);
+  li.appendChild(actions);
+
+  list.appendChild(li);
+
+  input.value = "";
+
+  sortTasks();
+}
+
+/* Ordenação por prioridade */
+function sortTasks() {
+  const list = document.getElementById("taskList");
+  const tasks = Array.from(list.children);
+
+  tasks.sort((a, b) => {
+    return priorityOrder[a.dataset.priority] - priorityOrder[b.dataset.priority];
+  });
+
+  tasks.forEach(task => list.appendChild(task));
+}
+
+/* Filtro */
+function setFilter(filter) {
+  currentFilter = filter;
+
+  document.querySelectorAll(".filters button").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  event.target.classList.add("active");
+
+  applyFilter();
+}
+
+function applyFilter() {
+  const tasks = document.querySelectorAll("#taskList li");
+
+  tasks.forEach(task => {
+    const completed = task.dataset.completed === "true";
+
+    if (currentFilter === "all") {
+      task.style.display = "flex";
+    } else if (currentFilter === "pending") {
+      task.style.display = completed ? "none" : "flex";
+    } else if (currentFilter === "completed") {
+      task.style.display = completed ? "flex" : "none";
+    }
+  });
+}
+</script>
+
+</body>
+</html>
